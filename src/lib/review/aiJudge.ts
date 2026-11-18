@@ -24,6 +24,8 @@ export interface AIJudgeResult {
   aiStatus: AiStatus;
   aiModel: string | null;
   passagesUsed: RetrievedPassageItem[];
+  retrievalMode?: "hybrid" | "keyword";
+  retrievalNotice?: string;
 }
 
 /**
@@ -81,12 +83,17 @@ export async function runAIJudge(
   draft: string,
   llmClient: LLMClient = defaultLLMClient
 ): Promise<AIJudgeResult> {
+  let retrievalMode: "hybrid" | "keyword" = "keyword";
+  let retrievalNotice: string | undefined = "Semantic search unavailable, keyword search only";
+
   if (!llmClient.isAvailable()) {
     return {
       findings: [],
       aiStatus: "skipped",
       aiModel: null,
       passagesUsed: [],
+      retrievalMode,
+      retrievalNotice,
     };
   }
 
@@ -97,6 +104,10 @@ export async function runAIJudge(
 
     for (const sentence of sentences) {
       const results = await retrieve(workspaceId, sentence, { k: 3 });
+      if (results.mode === "hybrid") {
+        retrievalMode = "hybrid";
+        retrievalNotice = undefined;
+      }
       for (const r of results) {
         if (!candidatePassagesMap.has(r.chunkId)) {
           candidatePassagesMap.set(r.chunkId, {
@@ -111,6 +122,10 @@ export async function runAIJudge(
 
     // Also query overall draft
     const overall = await retrieve(workspaceId, draft.slice(0, 300), { k: 5 });
+    if (overall.mode === "hybrid") {
+      retrievalMode = "hybrid";
+      retrievalNotice = undefined;
+    }
     for (const r of overall) {
       if (!candidatePassagesMap.has(r.chunkId)) {
         candidatePassagesMap.set(r.chunkId, {
@@ -156,6 +171,8 @@ ${draft}
         aiStatus: "ok",
         aiModel: llmClient.getModelName(),
         passagesUsed: labelledPassages,
+        retrievalMode,
+        retrievalNotice,
       };
     }
 
@@ -175,6 +192,8 @@ ${draft}
       aiStatus: "ok",
       aiModel: llmClient.getModelName(),
       passagesUsed: labelledPassages,
+      retrievalMode,
+      retrievalNotice,
     };
   } catch (error: unknown) {
     console.warn("AI judge execution failed; falling back to rules-only mode:", error instanceof Error ? error.message : error);
@@ -183,6 +202,8 @@ ${draft}
       aiStatus: error instanceof LLMUnavailableError ? "unavailable" : "unavailable",
       aiModel: null,
       passagesUsed: [],
+      retrievalMode,
+      retrievalNotice,
     };
   }
 }

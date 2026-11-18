@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireRole, assertSameOrigin, assertCanEditSubmission } from "@/lib/guards";
 import { applyFindingReplacement } from "@/lib/workflow";
 import { appendAudit } from "@/lib/audit";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 
@@ -29,7 +30,7 @@ export async function POST(
     const parsed = editFindingSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.format() },
+        { error: "Validation failed", details: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

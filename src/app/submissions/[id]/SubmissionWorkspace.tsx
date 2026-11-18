@@ -128,6 +128,7 @@ export function SubmissionWorkspace({
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [retrievalNotice, setRetrievalNotice] = useState<string | null>(null);
 
   // Reject dialog state
   const [rejectingFindingId, setRejectingFindingId] = useState<string | null>(null);
@@ -193,6 +194,11 @@ export function SubmissionWorkspace({
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || "Analysis failed");
+      }
+      if (data.retrievalNotice) {
+        setRetrievalNotice(data.retrievalNotice);
+      } else {
+        setRetrievalNotice(null);
       }
       const findingCount = Array.isArray(data.findings) ? data.findings.length : 0;
       setActionSuccess(`Analysis complete! Identified ${findingCount} finding(s).`);
@@ -600,6 +606,20 @@ export function SubmissionWorkspace({
           </section>
         )}
         <RulesOnlyBanner aiStatus={submission.aiStatus} />
+        {retrievalNotice && (
+          <div
+            role="status"
+            className="p-3 bg-amber-50 border-l-4 border-amber-500 rounded-r shadow-xs flex items-center justify-between text-amber-950 text-xs"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+              <span>{retrievalNotice}</span>
+            </div>
+            <span className="font-mono text-[11px] px-2 py-0.5 bg-amber-100 text-amber-900 rounded border border-amber-300">
+              keyword-only
+            </span>
+          </div>
+        )}
 
         {isStale && (
           <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between text-amber-950 text-xs">

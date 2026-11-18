@@ -73,6 +73,13 @@ enum FindingDecision {
   rejected
 }
 
+enum CustomRuleType {
+  banned_phrase
+  regex_pattern
+  required_disclaimer
+  numeric_threshold
+}
+
 model Workspace {
   id          String       @id @default(uuid())
   name        String
@@ -85,6 +92,8 @@ model Workspace {
   auditLogs   AuditLog[]
   approvalStages ApprovalStage[]
   approvalRules ApprovalRule[]
+  customRules CustomRule[]
+  ruleVersions RuleVersion[]
 
   @@map("workspaces")
 }
@@ -105,6 +114,8 @@ model User {
   comments        Comment[]
   createdVersions SourceVersion[]
   stageDecisions SubmissionStage[]
+  createdCustomRules CustomRule[] @relation("CustomRuleCreator")
+  editedRuleVersions RuleVersion[] @relation("RuleVersionEditor")
 
   @@index([workspaceId])
   @@map("users")
@@ -147,14 +158,15 @@ model SourceVersion {
 }
 
 model Chunk {
-  id            String   @id @default(uuid())
-  sourceId      String
-  sourceVersion Int
-  text          String   @db.Text
-  position      Int
-  createdAt     DateTime @default(now())
+  id             String   @id @default(uuid())
+  sourceId       String
+  sourceVersion  Int
+  text           String   @db.Text
+  position       Int
+  embeddingModel String?
+  createdAt      DateTime @default(now())
 
-  source        Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  source         Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
 
   @@index([sourceId])
   @@map("chunks")
@@ -262,6 +274,47 @@ model Finding {
 
   @@index([submissionId])
   @@map("findings")
+}
+
+model CustomRule {
+  id               String         @id @default(uuid())
+  workspaceId      String
+  name             String
+  type             CustomRuleType
+  pattern          String         @db.Text
+  flags            String         @default("i")
+  severity         FindingSeverity
+  category         String
+  suggestedRewrite String?        @db.Text
+  sourceReference  String?        @db.Text
+  enabled          Boolean        @default(true)
+  version          Int            @default(1)
+  createdById      String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  workspace        Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy        User           @relation("CustomRuleCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  versions         RuleVersion[]
+
+  @@index([workspaceId, enabled])
+  @@map("custom_rules")
+}
+
+model RuleVersion {
+  id          String     @id @default(uuid())
+  ruleId      String
+  workspaceId String
+  version     Int
+  snapshot    Json
+  editorId    String
+  createdAt   DateTime   @default(now())
+  rule        CustomRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  editor      User       @relation("RuleVersionEditor", fields: [editorId], references: [id], onDelete: Restrict)
+
+  @@unique([ruleId, version])
+  @@index([workspaceId, ruleId])
+  @@map("rule_versions")
 }
 
 model Comment {

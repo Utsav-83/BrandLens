@@ -31,3 +31,6 @@ Thumbs.db
 .vitest/
 coverage/
 *.tsbuildinfo
+
+.vercel
+.env*

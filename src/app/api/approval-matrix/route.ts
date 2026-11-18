@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { appendAudit } from "@/lib/audit";
 import { assertSameOrigin, requireRole } from "@/lib/guards";
 import type { ApprovalStage } from "@/generated/prisma";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 const roleSchema = z.enum(["manager", "reviewer", "legal_reviewer"]);
@@ -26,7 +27,7 @@ export async function PUT(request: Request) {
   const originError = assertSameOrigin(request); if (originError) return originError;
   const guard = await requireRole("admin"); if (guard.error) return guard.error;
   let body: unknown; try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-  const parsed = schema.safeParse(body); if (!parsed.success) return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 400 });
+  const parsed = schema.safeParse(body); if (!parsed.success) return NextResponse.json({ error: "Validation failed", details: formatZodError(parsed.error) }, { status: 400 });
   try {
     const saved = await db.$transaction(async (tx) => {
       const records: ApprovalStage[] = [];

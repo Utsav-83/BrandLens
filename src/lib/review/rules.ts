@@ -1,9 +1,10 @@
 import { FindingSeverity, FindingOrigin } from "@/generated/prisma";
+import { customRuleFindings, type CustomRuleDefinition } from "../custom-rules";
 
 export interface RuleFinding {
   ruleId: string;
   origin: FindingOrigin;
-  category: "tone" | "brand_voice" | "unsupported_claim" | "outdated_fact" | "terminology" | "accessibility";
+  category: string;
   severity: FindingSeverity;
   confidence: number;
   start: number;
@@ -28,6 +29,7 @@ export interface RuleContext {
   approvedFacts?: ApprovedFactItem[];
   claimsRegisterLines?: string[];
   brandGuidePassages?: string[];
+  customRules?: CustomRuleDefinition[];
 }
 
 /**
@@ -523,6 +525,7 @@ export function runAllRules(text: string, context: RuleContext = {}): RuleFindin
     ...checkTone(text),
     ...checkReadability(text),
     ...checkAccessibilityText(text),
+    ...customRuleFindings(context.customRules || [], text),
   ];
 
   return findings.sort((a, b) => a.start - b.start);

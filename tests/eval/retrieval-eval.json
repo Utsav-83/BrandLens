@@ -1,0 +1,198 @@
+[
+  {
+    "id": "q-01",
+    "query": "SmartPay card transaction fee 1.8%",
+    "type": "lexical",
+    "targetNeedle": "1.8%",
+    "description": "Standard card transaction fee lookup"
+  },
+  {
+    "id": "q-02",
+    "query": "encryption TLS 1.2+ and AES-256 at rest",
+    "type": "lexical",
+    "targetNeedle": "TLS 1.2+",
+    "description": "Security protocols and encryption standards"
+  },
+  {
+    "id": "q-03",
+    "query": "payment settlement within 2 business days",
+    "type": "lexical",
+    "targetNeedle": "2 business days",
+    "description": "Settlement timeline for SmartPay"
+  },
+  {
+    "id": "q-04",
+    "query": "Reserve Bank of India licensed Payment Aggregator",
+    "type": "lexical",
+    "targetNeedle": "Reserve Bank of India",
+    "description": "Regulatory licensing entity"
+  },
+  {
+    "id": "q-05",
+    "query": "customer support hours 9am-6pm IST Monday to Saturday",
+    "type": "lexical",
+    "targetNeedle": "9am-6pm IST",
+    "description": "Operational support timetable"
+  },
+  {
+    "id": "q-06",
+    "query": "retail merchants count across 140 cities",
+    "type": "lexical",
+    "targetNeedle": "50,000 retail merchants",
+    "description": "Merchant adoption statistics"
+  },
+  {
+    "id": "q-07",
+    "query": "international card transactions processing fee 2.9%",
+    "type": "lexical",
+    "targetNeedle": "2.9%",
+    "description": "International payment surcharge"
+  },
+  {
+    "id": "q-08",
+    "query": "merchant payout batches scheduled times 10:00 AM 2:00 PM",
+    "type": "lexical",
+    "targetNeedle": "10:00 AM",
+    "description": "Automated payout batch schedules"
+  },
+  {
+    "id": "q-09",
+    "query": "avoid guys gonna wanna super easy awesome",
+    "type": "lexical",
+    "targetNeedle": "super easy",
+    "description": "Prohibited casual colloquialisms"
+  },
+  {
+    "id": "q-10",
+    "query": "prohibited absolute claims 100% secure zero risk guaranteed",
+    "type": "lexical",
+    "targetNeedle": "100% secure",
+    "description": "Fintech regulations on absolute claims"
+  },
+  {
+    "id": "q-11",
+    "query": "WCAG AA color contrast ratio 4.5:1 accessibility",
+    "type": "lexical",
+    "targetNeedle": "4.5:1",
+    "description": "Visual and digital accessibility standards"
+  },
+  {
+    "id": "q-12",
+    "query": "AVOID Smart-Pay USE SmartPay",
+    "type": "lexical",
+    "targetNeedle": "SmartPay",
+    "description": "Brand terminology and capitalization"
+  },
+  {
+    "id": "q-13",
+    "query": "instant settlement approved only for add-on feature",
+    "type": "lexical",
+    "targetNeedle": "Aurora Instant Payout",
+    "description": "Approved conditions for instant settlement claim"
+  },
+  {
+    "id": "q-14",
+    "query": "claims register fastest is not approved benchmark",
+    "type": "lexical",
+    "targetNeedle": "Fastest",
+    "description": "Status of fastest superlative claim"
+  },
+  {
+    "id": "q-15",
+    "query": "How long does a seller wait for their funds to deposit into their bank account?",
+    "type": "paraphrase",
+    "targetNeedle": "2 business days",
+    "description": "Paraphrase of settlement turnaround timeframe"
+  },
+  {
+    "id": "q-16",
+    "query": "What cryptography protocols safeguard information traveling over public networks?",
+    "type": "paraphrase",
+    "targetNeedle": "TLS 1.2+",
+    "description": "Paraphrase of in-transit encryption standards"
+  },
+  {
+    "id": "q-17",
+    "query": "What cut or percentage is deducted from each successful checkout swipe?",
+    "type": "paraphrase",
+    "targetNeedle": "1.8%",
+    "description": "Paraphrase of merchant transaction fee"
+  },
+  {
+    "id": "q-18",
+    "query": "Which national monetary authority granted our regulatory authorization?",
+    "type": "paraphrase",
+    "targetNeedle": "Reserve Bank of India",
+    "description": "Paraphrase of central banking regulatory aggregator license"
+  },
+  {
+    "id": "q-19",
+    "query": "When is the live helpline staffed to assist store operators with issues?",
+    "type": "paraphrase",
+    "targetNeedle": "9am-6pm IST",
+    "description": "Paraphrase of helpdesk availability timetable"
+  },
+  {
+    "id": "q-20",
+    "query": "How vast is our commercial footprint across domestic urban centers?",
+    "type": "paraphrase",
+    "targetNeedle": "50,000 retail merchants",
+    "description": "Paraphrase of retail merchant volume and city count"
+  },
+  {
+    "id": "q-21",
+    "query": "What tariff applies when foreign visitors shop using cross-border plastic?",
+    "type": "paraphrase",
+    "targetNeedle": "2.9%",
+    "description": "Paraphrase of overseas card payment processing charge"
+  },
+  {
+    "id": "q-22",
+    "query": "How often and at what intervals are daily revenue disbursements cleared?",
+    "type": "paraphrase",
+    "targetNeedle": "10:00 AM",
+    "description": "Paraphrase of automated merchant payout release batch times"
+  },
+  {
+    "id": "q-23",
+    "query": "Can marketing copy address business proprietors using casual bro jargon?",
+    "type": "paraphrase",
+    "targetNeedle": "super easy",
+    "description": "Paraphrase of prohibition on conversational fillers and slang"
+  },
+  {
+    "id": "q-24",
+    "query": "Is the sales team permitted to promise complete invulnerability against hacks?",
+    "type": "paraphrase",
+    "targetNeedle": "100% secure",
+    "description": "Paraphrase of bans on 100% security guarantees"
+  },
+  {
+    "id": "q-25",
+    "query": "What rules govern visual contrast palettes and image tags for disabled users?",
+    "type": "paraphrase",
+    "targetNeedle": "4.5:1",
+    "description": "Paraphrase of accessibility contrast ratio and alt text rules"
+  },
+  {
+    "id": "q-26",
+    "query": "Can promotional banners declare our app has superior transaction velocity to all rivals?",
+    "type": "paraphrase",
+    "targetNeedle": "Fastest",
+    "description": "Paraphrase of unapproved speed superlative claim"
+  },
+  {
+    "id": "q-27",
+    "query": "Can we tout having no potential downside or financial liability for shops?",
+    "type": "paraphrase",
+    "targetNeedle": "Zero risk",
+    "description": "Paraphrase of prohibition against zero risk claims"
+  },
+  {
+    "id": "q-28",
+    "query": "What is the proper brand naming style for our primary payment product?",
+    "type": "paraphrase",
+    "targetNeedle": "SmartPay",
+    "description": "Paraphrase of SmartPay vs Smart-Pay terminology guidelines"
+  }
+]

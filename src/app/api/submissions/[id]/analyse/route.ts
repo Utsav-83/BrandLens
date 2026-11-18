@@ -149,6 +149,8 @@ export async function POST(
       findings: result.findings,
       aiStatus: analysis.aiStatus,
       aiModel: analysis.aiModel,
+      retrievalMode: analysis.retrievalMode,
+      retrievalNotice: analysis.retrievalNotice,
     });
   } catch (error) {
     console.error("Submission analysis error:", error);

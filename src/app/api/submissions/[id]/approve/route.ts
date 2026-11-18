@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireRole, assertSameOrigin } from "@/lib/guards";
 import { idParamSchema } from "@/lib/validation";
 import { decideStage, jsonDecision, stageDecisionBodySchema } from "@/lib/approval-matrix";
+import { formatZodError } from "@/lib/zod-utils";
 export const runtime = "nodejs";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -10,7 +11,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const guard = await requireRole("manager", "reviewer", "legal_reviewer", "admin"); if (guard.error) return guard.error;
   const { id } = await params; if (!idParamSchema.safeParse(id).success) return NextResponse.json({ error: "Invalid ID parameter." }, { status: 400 });
   let body: unknown; try { body = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-  const parsed = stageDecisionBodySchema.safeParse(body); if (!parsed.success) return NextResponse.json({ error: "Validation failed", details: parsed.error.flatten() }, { status: 400 });
+  const parsed = stageDecisionBodySchema.safeParse(body); if (!parsed.success) return NextResponse.json({ error: "Validation failed", details: formatZodError(parsed.error) }, { status: 400 });
   try {
     const result = await db.$transaction(async (tx) => {
       let stages = await tx.submissionStage.findMany({ where: { submissionId: id }, include: { stage: true }, orderBy: { stage: { order: "asc" } } });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole, assertSameOrigin, assertCanViewSubmission } from "@/lib/guards";
 import { appendAudit } from "@/lib/audit";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 
@@ -73,7 +74,7 @@ export async function POST(
     const parsed = addCommentSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.format() },
+        { error: "Validation failed", details: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

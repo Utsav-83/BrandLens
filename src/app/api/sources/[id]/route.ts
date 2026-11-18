@@ -3,7 +3,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole, assertSameOrigin } from "@/lib/guards";
 import { chunkSourceContent } from "@/lib/retrieval/chunk";
+import { embedAndStoreChunks } from "@/lib/retrieval";
 import { appendAudit } from "@/lib/audit";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 
@@ -76,7 +78,7 @@ export async function PUT(
     const parsed = updateSourceSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.format() },
+        { error: "Validation failed", details: formatZodError(parsed.error) },
         { status: 400 }
       );
     }
@@ -154,6 +156,13 @@ export async function PUT(
 
       return updated;
     });
+
+    // Embed newly created chunks outside the transaction
+    const newChunks = await db.chunk.findMany({
+      where: { sourceId: id, sourceVersion: updatedSource.version },
+      select: { id: true, text: true },
+    });
+    await embedAndStoreChunks(newChunks);
 
     return NextResponse.json({ source: updatedSource });
   } catch (error: unknown) {

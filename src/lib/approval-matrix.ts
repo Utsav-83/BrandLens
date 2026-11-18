@@ -6,7 +6,7 @@ import { validateStageDecision, stageDecisionResult } from "@/lib/workflow";
 import type { AuthenticatedUser } from "@/lib/auth";
 import type { Prisma } from "@/generated/prisma";
 
-export const stageDecisionBodySchema = z.object({ comment: z.string().max(2000).optional() }).strict();
+export const stageDecisionBodySchema = z.strictObject({ comment: z.string().max(2000).optional() });
 
 export async function decideStage(
   tx: Prisma.TransactionClient,
