@@ -10,6 +10,10 @@ export interface RateLimitResult {
 /**
  * Database-backed sliding window rate limiter suitable for serverless deployments.
  * Uses atomic upsert with increment on the RateLimit table.
+ *
+ * Trade-off: fails open (allows request) if PostgreSQL is unavailable.
+ * This prioritizes availability for demo users over strict rate limiting during DB incidents.
+ * A warning is logged (without PII) when this occurs.
  */
 export async function checkRateLimit(
   key: string,
@@ -52,8 +56,12 @@ export async function checkRateLimit(
       resetTime,
     };
   } catch (error) {
-    // If DB is temporarily unavailable for rate limiting, log warning and fail open for availability
-    console.warn("Rate limit DB check error:", error);
+    // If DB is temporarily unavailable for rate limiting, fail open for availability
+    // Log warning without PII (key may contain IP/email)
+    console.warn("Rate limit DB check failed open; rate limiting disabled until DB recovers", {
+      error: error instanceof Error ? error.message : "unknown error",
+      // key intentionally omitted to avoid logging PII
+    });
     return {
       allowed: true,
       remaining: 1,

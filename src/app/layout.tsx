@@ -3,6 +3,10 @@ import "./globals.css";
 import { getCurrentUser } from "@/lib/auth";
 import { Navbar } from "@/components/Navbar";
 import { ToastProvider } from "@/components/Toast";
+import { validateEnvAtStartup } from "@/lib/env";
+
+// Fail fast on invalid env config at startup
+validateEnvAtStartup();
 
 export const metadata: Metadata = {
   title: "BrandLens | Pre-Publication Brand Governance",
