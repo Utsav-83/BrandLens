@@ -49,6 +49,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (file.size === 0) {
+      return NextResponse.json(
+        { error: "File is empty. Please provide a file with content." },
+        { status: 400 }
+      );
+    }
+
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { error: "File exceeds the 5 MB maximum size limit." },

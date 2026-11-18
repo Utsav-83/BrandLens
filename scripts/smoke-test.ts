@@ -282,6 +282,8 @@ async function main() {
   await runStep("8. Reviewer Approve Publication", async () => {
     const { res, data } = await request(`/api/submissions/${submissionId}/approve`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ comment: "Approved by reviewer" }),
     });
     if (res.ok) {
       return { passed: true, message: "Draft marked approved and publication sealed" };
