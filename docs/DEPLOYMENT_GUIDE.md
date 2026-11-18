@@ -52,7 +52,7 @@ npx tsx prisma/seed.ts
 ```
 This populates:
 - Workspace: **Aurora Pay**
-- Demo Accounts: `creator@aurora.test`, `manager@aurora.test`, `reviewer@aurora.test`, `admin@aurora.test` (Password: `AuroraDemo2026!`)
+- Demo Accounts: `creator@aurora.test`, `reviewer@aurora.test`, `legal_reviewer@aurora.test`, `manager@aurora.test`, `admin@aurora.test` (Password: `AuroraDemo2026!`)
 - Knowledge Base Sources: Brand Voice Guide, 10+ Glossary lines, Approved Facts (with one deliberate expired fact), Claims Register.
 - Chunks for BM25 retrieval.
 
@@ -68,7 +68,7 @@ This populates:
    - Output Directory: `.next`
    - Install Command: `npm install`
 4. In **Project Settings $\rightarrow$ General**:
-   - Node.js Version: Select **20.x or 22.x** (BrandLens requires Node 20.9+).
+   - Node.js Version: Select **22.x only** (BrandLens requires Node 22+; unpdf requires Node >= 22).
 
 ---
 

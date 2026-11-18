@@ -12,7 +12,7 @@ This document details the architectural decisions, trade-offs, and strategic piv
 | **Retrieval** | Dense vector embeddings via `pgvector` | Pure TypeScript Robertson BM25 + phrase matching | Zero embedding API latency, deterministic testability, superior exact keyword/acronym matching |
 | **Image & OCR** | Tesseract / Vision OCR for images | Pure text/document parser (`mammoth`, `unpdf`); OCR deferred to Round 3 | Focusing Round 2 on rock-solid copy governance, citation validation, and audit security |
 | **LLM Reliability** | Hard dependency on external LLM | Resilient rules-only fallback mode (20s timeout, AbortController) | Product remains 100% functional even if LLM keys are absent, rate-limited, or timing out |
-| **Authentication** | Basic bearer token / manual signups | Next.js Server Guards + 1-click Demo Accounts (`DEMO_MODE=true`) | Frictionless zero-guidance judge evaluation across all 4 roles |
+| **Authentication** | Basic bearer token / manual signups | Next.js Server Guards + 1-click Demo Accounts (`DEMO_MODE=true`) | Frictionless zero-guidance judge evaluation across all 5 roles |
 | **Audit Ledger** | Basic DB event logging table | Tamper-evident SHA-256 hash chain with Postgres advisory locks | Enterprise-grade immutability and instant cryptographic verification |
 
 ---
@@ -43,4 +43,4 @@ BrandLens adopts a **"Rules First, AI Second"** philosophy:
 
 ### 5. 1-Click Demo Accounts for Judges
 Hackathon judges often have only 2–3 minutes to evaluate an application. Requiring manual registration, email verification, or manual source configuration leads to poor evaluation experiences.  
-We pre-seeded a full fictional fintech workspace (**Aurora Pay**) with 4 demo personas (Creator, Manager, Reviewer, Admin), pre-loaded brand voice guidelines, glossaries, approved facts (including an expired fact to demonstrate outdated claim detection), and a claims register. Judges can evaluate the entire end-to-end lifecycle in under two minutes with zero manual setup.
+We pre-seeded a full fictional fintech workspace (**Aurora Pay**) with 5 demo personas (Creator, Manager, Reviewer, Legal Reviewer, Admin), pre-loaded brand voice guidelines, glossaries, approved facts (including an expired fact to demonstrate outdated claim detection), and a claims register. Judges can evaluate the entire end-to-end lifecycle in under two minutes with zero manual setup.

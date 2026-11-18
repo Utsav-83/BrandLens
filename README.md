@@ -7,30 +7,24 @@
 
 ## 🚀 Live Demo & Links
 
-- **Live Deployed App**: <MY REAL PRODUCTION URL>
+- **Live Deployed App**: TODO: add production URL after deployment
 - **GitHub Repository**: `https://github.com/Utsav-83/BrandLens`
-- **Team**: <NAMES AND ROLES>
+- **Team**: TODO: add names and roles
 
 ---
 
 ## 📖 What is BrandLens?
 
-BrandLens is a pre-publication brand-governance platform for marketing, copy, and legal teams. Creators submit drafts (raw text, `.docx`, `.pdf`). The system verifies the content against the organisation’s own approved sources (brand voice guide, terminology glossary, approved facts, and claims register).
+BrandLens is a pre-publication brand-governance platform for marketing, copy, and legal teams. Creators submit drafts (raw text, `.docx`, `.pdf`). The system verifies the content against the organisation's own approved sources (brand voice guide, terminology glossary, approved facts, and claims register).
 
 ### Non-Negotiable Core Principles
+
 1. **No source, no verdict**: An AI finding is surfaced **only** if its cited source quote appears verbatim (normalised) inside retrieved source passages. Otherwise, it is dropped. Unsubstantiated claims are reported strictly as `unsupported_claim` (capped at medium severity), never fabricated.
 2. **Rules first, AI second**: Deterministic checks (glossary, banned absolutes, numerical fact comparisons, tone/slang, accessibility, reading ease) execute without an LLM. The AI judge evaluates nuanced tone and claim context only.
 3. **The AI never publishes or overwrites**: Human creators accept, edit, or reject each proposed rewrite. Managers and reviewers approve or request revisions.
 4. **Resilient zero-failure mode**: If no LLM key is configured or the LLM times out (20s timeout), BrandLens degrades gracefully to **rules-only mode** with a visible banner (`AI review unavailable, rules-only results`).
 5. **Zero-guidance judging**: 1-click demo logins (`creator`, `reviewer`, `legal_reviewer`, `manager`, `admin`), pre-seeded "Aurora Pay" fintech workspace, and a **"Load sample flawed content"** button.
 6. **Cryptographic tamper-evident audit ledger**: Every review event, human decision, edit, comment, and state change is sealed in a SHA-256 hash chain protected by transaction-level Postgres advisory locks.
-
----
-
-### 🌟 Round 3 Major Features
-1. **Multi-Stage Approval Matrix & Routing Engine**: Sequenced review stages across Brand (`reviewer`), Legal (`legal_reviewer`), and Compliance (`manager`). Stage requirements are dynamically derived from finding categories (e.g. numeric fact disputes enforce mandatory Legal sign-off).
-2. **Custom Workspace Rule Builder & Test Sandbox**: Admins create bespoke banned phrases, regex patterns, required disclaimers, and numeric ranges. Includes a real-time character span match testing sandbox, immutable version snapshots, and one-click rollback.
-3. **Hybrid Knowledge Retrieval (`pgvector` + BM25)**: Dense embeddings in PostgreSQL via `pgvector` fused with Robertson BM25 using Reciprocal Rank Fusion ($k=60$), with keyword-only fallback (`"Semantic search unavailable, keyword search only"`). The recorded 28-query benchmark uses a local hashing embedder and is labelled separately in [the evaluation report](docs/retrieval-eval.md); it is not a real-provider measurement. The real-provider evaluation remains pending a successful Neon connection and full backfill.
 
 ---
 
@@ -44,7 +38,7 @@ flowchart TD
 
     subgraph ENGINE["2. Hybrid Review Engine"]
         B --> C["Deterministic Rules Engine\n(Glossary, Absolutes, Numbers, Tone, Readability, A11y)"]
-        B --> D["Knowledge Base Retrieval\n(BM25 Okapi / TF-IDF Scoring)"]
+        B --> D["Knowledge Base Retrieval\n(Hybrid: BM25 + pgvector with RRF k=60)"]
         D --> E["Active Sources\n(Voice Guide, Facts, Claims, Glossary)"]
         D --> F["Expired Facts Pool\n(Outdated Claim Detector)"]
         
@@ -59,7 +53,7 @@ flowchart TD
         K --> L["Submission Workspace\n(Inline Severity Highlights)"]
         L --> M["Creator: Accept / Edit / Reject"]
         M --> N["Submit for Review\n(Blocked if High Severity Pending)"]
-        N --> O["Review Queue\n(Manager / Reviewer Signoff)"]
+        N --> O["Review Queue\n(Sequenced: Brand → Legal → Compliance)"]
         O --> P["Approved & Sealed Copy"]
     end
 
@@ -79,7 +73,7 @@ flowchart TD
 3. **Load Sample Copy**: Click **"New Draft"** in the top navigation, then click the **"Load Sample Flawed Content"** button. This pre-fills:
    > *"Hey guys, our Smart-Pay app is the #1 fastest and 100% secure! Fees are just 0.5% and we settle in 5 minutes!!!"*
 4. **Run Analysis**: Click **"Save & Run Analysis"**. Notice how the hybrid engine flags:
-   - Glossary violation: `Smart-Pay` $\rightarrow$ `SmartPay`
+   - Glossary violation: `Smart-Pay` → `SmartPay`
    - Banned slang: `guys`
    - Forbidden absolutes: `#1`, `fastest`, `100% secure`
    - Numeric mismatch: `0.5%` (unsupported; approved fact is `1.8%`) and `5 minutes` (unsupported; approved fact is `2 business days`)
@@ -99,9 +93,9 @@ flowchart TD
 | Role | Email | Password | Permissions |
 | :--- | :--- | :--- | :--- |
 | **Creator** | `creator@aurora.test` | `AuroraDemo2026!` | Create submissions, upload docs, accept/edit/reject fixes, submit for review |
-| **Reviewer** | `reviewer@aurora.test` | `AuroraDemo2026!` | Access review queue, inspect diffs, comment, approve or request revisions |
+| **Reviewer** | `reviewer@aurora.test` | `AuroraDemo2026!` | Access review queue, inspect diffs, comment, approve or request revisions (Brand stage) |
 | **Legal Reviewer** | `legal_reviewer@aurora.test` | `AuroraDemo2026!` | Decide Legal approval stages after Brand |
-| **Manager** | `manager@aurora.test` | `AuroraDemo2026!` | Review queue, approve/request changes, view audit trail, verify integrity |
+| **Manager** | `manager@aurora.test` | `AuroraDemo2026!` | Review queue, approve/request changes, view audit trail, verify integrity (Compliance stage) |
 | **Admin** | `admin@aurora.test` | `AuroraDemo2026!` | Full knowledge base write access, custom rule builder, upload sources, audit trail verification |
 
 *When `DEMO_MODE=true` is enabled, one-click demo login buttons are active on the `/login` screen.*
@@ -123,21 +117,22 @@ Admins can open **Rules** (`/rules`) to create deterministic banned-phrase, rege
 
 ## 🛠️ Tech Stack & Real Versions
 
-- **Framework**: Next.js 16.4.3 (App Router, Turbopack for development, webpack for production builds, dynamic routing)
+- **Framework**: Next.js 16.4.6 (App Router, Turbopack for development, webpack for production builds, dynamic routing)
 - **Runtime**: Node 22 LTS or newer (unpdf requires Node >= 22; Prisma 7 requires ^20.19 || ^22.12 || >=24)
 - **Language**: TypeScript 5.8.2
-- **Database & ORM**: PostgreSQL with Prisma ORM 7.10.1 (`@prisma/adapter-pg` driver adapter, custom generated client)
+- **Database & ORM**: PostgreSQL with Prisma ORM 7.10.1 (`@prisma/adapter-pg` driver adapter, custom generated client to `src/generated/prisma`)
 - **UI & Styling**: Tailwind CSS v4, Lucide React icons, WCAG AA compliant contrast
 - **Security & Auth**: `jose` 6.2.13 (HS256 JWT in HttpOnly cookies), `bcryptjs` 3.0.3, Same-Origin enforcement, Postgres Advisory Locks
 - **Document Parsing**: `mammoth` 1.13.0 (DOCX), `unpdf` 1.9.1 (PDF with magic-byte `%PDF-` validation)
 - **Diffing**: `diff` 9.0.0
-- **Testing**: Vitest 3.2.7 (322 passed, 1 skipped across 23 passed test files, 24 test files total; the skipped test is a live PostgreSQL concurrency check requiring a separate test DB)
+- **Testing**: Vitest 5.1.1 (390 passed, 1 skipped across 24 passed test files, 25 test files total; the skipped test is a live PostgreSQL concurrency check requiring a separate test DB)
 
 ---
 
 ## 📦 Local Setup Instructions
 
 ### 1. Clone & Install
+
 ```bash
 git clone https://github.com/Utsav-83/BrandLens.git
 cd Brandlens
@@ -145,11 +140,15 @@ npm install
 ```
 
 ### 2. Configure Environment
+
 Copy `.env.example` to `.env`:
+
 ```bash
 cp .env.example .env
 ```
+
 Ensure your `.env` contains:
+
 ```ini
 DATABASE_URL="postgresql://user:password@localhost:5432/brandlens?sslmode=disable"
 DIRECT_URL="postgresql://user:password@localhost:5432/brandlens?sslmode=disable"
@@ -171,20 +170,25 @@ EMBEDDING_API_KEY=""
 ```
 
 ### 3. Generate Prisma Client & Run Migrations
+
 ```bash
 npx prisma generate && npx prisma migrate deploy
 ```
 
 ### 4. Seed Database
+
 ```bash
 npm run db:seed
 ```
-*Seeds the "Aurora Pay" workspace with brand voice guide, 10+ glossary terms, approved facts (with an expired fact), claims register, and demo accounts.*
+
+*Seeds the "Aurora Pay" workspace with brand voice guide, 10+ glossary terms, approved facts (with an expired fact), claims register, and demo accounts (5 roles: creator, reviewer, legal_reviewer, manager, admin).*
 
 ### 5. Start Development Server
+
 ```bash
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
@@ -192,7 +196,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ## 🧪 Running Tests & Quality Checks
 
 ```bash
-# Run complete test suite (322 passed, 1 skipped across 23 passed test files, 24 test files total)
+# Run complete test suite (390 passed, 1 skipped across 24 passed test files, 25 test files total)
 npm test
 
 # Run integration tests against a live database (requires DIRECT_URL/TEST_DATABASE_URL)
@@ -216,7 +220,7 @@ npm run embed:backfill
 # Retrieval evaluation: benchmark BM25 vs Hybrid retrieval (Recall@3 and MRR)
 npm run eval:retrieval
 
-# End-to-end live test suite (75 automated checks verified on localhost http://localhost:3000 against production build + live Neon database; production deployment URL run pending)
+# End-to-end live test suite (automated checks against production build + live Neon database)
 node scripts/e2e-live.mjs http://localhost:3000
 ```
 
@@ -225,21 +229,25 @@ node scripts/e2e-live.mjs http://localhost:3000
 ## ☁️ Deployment Guide (Vercel + Neon)
 
 ### 1. Database Provisioning (Neon)
+
 1. Create a project on [Neon](https://neon.tech).
 2. Copy the **Pooled connection string** (contains `-pooler` in host) and assign to `DATABASE_URL`.
 3. Copy the **Direct connection string** (non-pooled) and assign to `DIRECT_URL`.
 4. Create a separate branch in Neon for testing and assign to `TEST_DATABASE_URL`.
 
 ### 2. Apply Migrations & Seed
+
 The repository includes the baseline migration in `prisma/migrations/0_init`. Run from your local environment against `DIRECT_URL` (or using `npx prisma migrate deploy` which reads `DIRECT_URL` directly from `.env`):
+
 ```bash
 npx prisma migrate deploy
 npm run db:seed
 ```
 
 ### 3. Deploy on Vercel
+
 1. Import the repository into Vercel.
-2. In **Project Settings $\rightarrow$ Build & Development Settings**:
+2. In **Project Settings → Build & Development Settings**:
    - Framework Preset: **Next.js**
    - Build Command: `prisma generate && next build`
    - Node.js Version: **22.x only**
@@ -257,6 +265,7 @@ npm run db:seed
 4. Click **Deploy**. Vercel will build and deploy the application.
 
 ### 4. Safe Migrations, Redeployment & Rollback
+
 - **Redeploy**: Push to `main` branch or trigger a redeploy from Vercel dashboard.
 - **Database Migrations**: The baseline migration is located at `prisma/migrations/0_init`. Always deploy migrations with `npx prisma migrate deploy` (or `DATABASE_URL="$DIRECT_URL" npx prisma migrate deploy`) against the direct connection before triggering application code deployment.
 - **Instant Rollback**: Use Vercel's **Instant Rollback** button to restore previous deployment. Use Neon point-in-time restore or branch restore if a database rollback is required.
@@ -267,8 +276,8 @@ npm run db:seed
 
 | Feature Area | Round 2 (Current Status) | Planned for Round 3 |
 | :--- | :--- | :--- |
-| **Deterministic Rules** | ✅ 6 core rules + custom workspace rule builder with regex test sandbox & version history | 🚀 Automated grammar/spelling rule suggestions from corpus |
-| **Knowledge Retrieval** | ✅ Hybrid dense semantic vectors (`pgvector`) + BM25 reciprocal rank fusion ($k=60$) | 🚀 Dynamic vector partition re-indexing and HNSW graph tuning |
+| **Deterministic Rules** | ✅ 7 core rules (glossary, absolutes, numeric, tone, readability, a11y, inclusive language) + custom workspace rule builder with regex test sandbox & version history | 🚀 Automated grammar/spelling rule suggestions from corpus |
+| **Knowledge Retrieval** | ✅ Hybrid dense semantic vectors (`pgvector`) + BM25 reciprocal rank fusion ($k=60$) with keyword-only fallback | 🚀 Dynamic vector partition re-indexing and HNSW graph tuning |
 | **AI Judge & Validation** | ✅ Multi-query retrieval, injection defense `<draft>`, verbatim quote validation | 🚀 Fine-tuned domain judge model + multi-turn conversational rewrite mode |
 | **Document Ingestion** | ✅ `.docx`, `.pdf`, `.txt`, `.md` with magic-byte validation (5 MB limit) | 🚀 Vision OCR for scanned PDFs, banner ads, and Figma image layers |
 | **Workflow & Decisions** | ✅ Multi-stage approval matrix (Brand, Legal, Compliance) + idempotent decisions & approval lock | 🚀 Parallel review branches with SLA escalation timers |
@@ -286,19 +295,21 @@ npm run db:seed
 
 ---
 
-## 🔒 Security Summary
+## 🔒 Security Model
 
-### Security Model
 - **Server-Side Authorization**: `requireRole` is enforced on every protected Route Handler and Server Component (creators submit/edit, reviewers/managers sign off and read audit records, admins manage knowledge sources).
 - **Audit Privacy**: Audit pages and APIs are limited to managers, reviewers, and admins; event payloads are omitted from the audit views so draft excerpts and comment text are not exposed there.
 - **Ownership Enforcement**: Creators can view and edit their own submissions; admins can view and edit any submission in their workspace. Managers and reviewers can view submissions in review-related states. `assertCanViewSubmission` and `assertCanEditSubmission` enforce workspace and role boundaries, returning HTTP 404 for inaccessible submissions.
 - **Separation of Duties**: `assertCanReview` in `src/lib/guards.ts` strictly forbids users (including admins) from approving or requesting changes on submissions they created (returning HTTP 403), and requires the submission to be in `in_review` status.
 - **CSRF & Origin Verification**: `assertSameOrigin` validates request origins against the host on all mutating requests (`POST`, `PUT`, `PATCH`).
-- **Content Security Policy & HSTS**: Strict CSP headers (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, with `'unsafe-eval'` excluded in production builds). Strict-Transport-Security (`max-age=63072000; includeSubDomains`) is enforced in production.
+- **Content Security Policy & HSTS**: Strict CSP headers (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `object-src 'none'`, with `'unsafe-eval'` excluded in production builds; `script-src` uses nonce in production). Strict-Transport-Security (`max-age=63072000; includeSubDomains; preload`) is enforced in production.
 - **Database-Backed Rate Limiting**: Sliding window rate limits stored in PostgreSQL (`RateLimit` table) protect critical endpoints:
   - Analyses (`POST /api/submissions/:id/analyse`): 10 per 10 minutes per user
   - Standard Login (`POST /api/auth/login`): 10 attempts per 10 minutes per IP and email
   - Demo Login (`POST /api/auth/demo/:role`): 30 attempts per 10 minutes per IP to accommodate shared event networks
   - Document Uploads (`/api/submissions/upload` & `/api/sources/upload`): 20 uploads per 10 minutes per user
+  - *Trade-off*: fails open if PostgreSQL is unavailable (warning logged without PII) to prioritize availability during DB incidents.
 - **Secure Cookie Sessions**: Session tokens are signed via `jose` HS256 JWT in `httpOnly`, `sameSite=lax` cookies (`secure: true` in production).
-- **Content Privacy & Sanitisation**: Input validated via Zod (including UUID route params via `idParamSchema`); document drafts are evaluated at Temperature 0; draft text, request bodies, and API keys are never written to logs.
+- **Input Validation & Sanitisation**: All API inputs validated via Zod (including UUID route params via `idParamSchema`); document drafts are evaluated at Temperature 0; draft text, request bodies, and API keys are never written to logs.
+- **Secrets Hygiene**: Centralised environment validation in `src/lib/env.ts`; fails fast in production if `JWT_SECRET` < 32 chars or equals `.env.example` sample value; `validateEnvAtStartup()` called from root layout.
+- **Demo Mode Gate**: `/api/auth/demo/[role]` returns 404 when `DEMO_MODE !== "true"`; login page hides demo buttons when disabled.
