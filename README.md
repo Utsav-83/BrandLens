@@ -1,4 +1,4 @@
-# BrandLens (Round 2 Hackathon Release)
+# BrandLens
 
 > **Pre-publication brand-governance & compliance platform**  
 > *Rules first. AI second. Humans in control. Sealed with cryptographic integrity.*
@@ -66,7 +66,7 @@ flowchart TD
 
 ---
 
-## ⚡ 2-Minute Judge Walkthrough
+## ⚡ 2-Minute Demo Walkthrough
 
 1. **Launch App**: Open the deployed link or `http://localhost:3000/login`.
 2. **1-Click Login**: Click the large teal button **"Continue as Creator"** (`creator@aurora.test`).
@@ -153,7 +153,7 @@ Ensure your `.env` contains:
 DATABASE_URL="postgresql://user:password@localhost:5432/brandlens?sslmode=disable"
 DIRECT_URL="postgresql://user:password@localhost:5432/brandlens?sslmode=disable"
 TEST_DATABASE_URL="postgresql://user:password@localhost:5432/brandlens_test?sslmode=disable"
-JWT_SECRET="super-secret-at-least-32-chars-long-brandlens-hackathon-2026"
+JWT_SECRET="super-secret-at-least-32-chars-long-brandlens-2024"
 DEMO_MODE="true"
 
 # LLM Configuration (Set to "none" for resilient rules-only mode)
@@ -272,9 +272,9 @@ npm run db:seed
 
 ---
 
-## 📋 Feature Checklist: Done vs Round 3 Plan
+## 📋 Feature Checklist: Current Status vs Future Roadmap
 
-| Feature Area | Round 2 (Current Status) | Planned for Round 3 |
+| Feature Area | Current Status | Planned |
 | :--- | :--- | :--- |
 | **Deterministic Rules** | ✅ 7 core rules (glossary, absolutes, numeric, tone, readability, a11y, inclusive language) + custom workspace rule builder with regex test sandbox & version history | 🚀 Automated grammar/spelling rule suggestions from corpus |
 | **Knowledge Retrieval** | ✅ Hybrid dense semantic vectors (`pgvector`) + BM25 reciprocal rank fusion ($k=60$) with keyword-only fallback | 🚀 Dynamic vector partition re-indexing and HNSW graph tuning |
@@ -288,9 +288,9 @@ npm run db:seed
 
 ## ⚠️ Known Limitations & Future Work
 
-1. **Scanned / Image-Only PDFs**: PDF text extraction relies on embedded text streams via `unpdf`. Scanned document OCR is scheduled for Round 3.
-2. **In-Memory BM25 Indexing**: Currently constructs the BM25 index over active chunks at request time. This is blazingly fast for workspaces up to 10,000 chunks, but will transition to database-persisted inverted indices in Round 3.
-3. **Single Active Workspace**: Demo environment is pre-configured for "Aurora Pay". Multi-tenant workspace switching will be exposed in Round 3.
+1. **Scanned / Image-Only PDFs**: PDF text extraction relies on embedded text streams via `unpdf`. Scanned document OCR is scheduled for a future release.
+2. **In-Memory BM25 Indexing**: Currently constructs the BM25 index over active chunks at request time. This is blazingly fast for workspaces up to 10,000 chunks, but will transition to database-persisted inverted indices in a future release.
+3. **Single Active Workspace**: Demo environment is pre-configured for "Aurora Pay". Multi-tenant workspace switching will be exposed in a future release.
 4. **Rate-Limit Availability Trade-off**: Rate limiting is database-backed, but fails open if PostgreSQL is unavailable so database incidents do not block demo users. Limits therefore do not protect endpoints while the database is unreachable.
 
 ---

@@ -1,4 +1,4 @@
-You are a senior full-stack engineer building "BrandLens" for a hackathon (Round 2 of 3). Read this whole brief and follow it in every later task.
+You are a senior full-stack engineer working on "BrandLens", a portfolio project demonstrating a pre-publication brand-governance platform. Read this whole brief and follow it in every later task.
 
 PRODUCT
 BrandLens is a pre-publication brand-governance platform. Creators submit content (text, DOCX, PDF). The system checks it against the organisation's own approved sources (brand guide, glossary of preferred/banned terms, approved facts, claims register) and returns findings. Every finding has: category, severity (high/medium/low), confidence (0-1), a plain-language reason, the exact source quote it relies on, and a suggested rewrite that keeps the creator's intent. Humans accept, edit or reject each fix, then submit for review; a manager/reviewer approves or requests changes. Everything is logged in an audit trail.
@@ -8,7 +8,7 @@ NON-NEGOTIABLE RULES
 2. Rules first, AI second: deterministic checks run without AI. The AI layer adds judgement on tone and claim matching only.
 3. The AI never publishes or overwrites anything. Humans decide.
 4. If no LLM key is configured or the LLM call fails/times out (20s), the app still works in rules-only mode and shows a visible notice "AI review unavailable, rules-only results".
-5. Judges must be able to use the product with zero guidance: seeded demo workspace, one-click demo logins, a "Load sample flawed content" button, clear empty/loading/error states.
+5. Evaluators must be able to use the product with zero guidance: seeded demo workspace, one-click demo logins, a "Load sample flawed content" button, clear empty/loading/error states.
 6. Authorisation is enforced on the server in every route handler and server component (getCurrentUser + requireRole). proxy.ts is only a convenience redirect, never the only check.
 
 STACK (verify current versions before coding, see the version-check task)

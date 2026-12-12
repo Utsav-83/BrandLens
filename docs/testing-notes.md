@@ -1,6 +1,6 @@
 # BrandLens Comprehensive Testing & Verification Notes
 
-**Document Version**: Round 2 Final / Round 3 Features  
+**Document Version**: 2024 Release  
 **Date**: 2026-10-26  
 **Target Environment**: Next.js 16.4.3 (App Router), Node v24, Neon PostgreSQL (`pgvector` 0.8.6)  
 
@@ -210,7 +210,7 @@ node scripts/e2e-live.mjs http://localhost:3000
 ## 6. Known Limitations (Honest Disclosure)
 
 1. **Dedicated Concurrency Test DB**: `tests/audit-concurrency.test.ts` requires a dedicated `TEST_DATABASE_URL` environment variable to prevent destructive concurrent write load tests against shared production environments.
-2. **Scanned / Raster Image PDFs**: Document parsing relies on digital text extraction via `unpdf`. Image-only PDFs (scanned documents) produce a friendly error recommending plain-text entry; full vision OCR is scheduled for Round 3.
+2. **Scanned / Raster Image PDFs**: Document parsing relies on digital text extraction via `unpdf`. Image-only PDFs (scanned documents) produce a friendly error recommending plain-text entry; full vision OCR is scheduled for a future release.
 3. **Turbopack Build on Windows**: The production build script uses `next build --webpack` because Turbopack's CSS Node worker intermittently drops socket connections in Windows workstation environments.
 4. **Single Active Workspace in Demo**: The default seeded dataset is configured for "Aurora Pay". Dynamic tenant switching is implemented at the schema level but exposed as a single-workspace demo in the current UI.
-5. **Rate-Limiting Fail-Open Behavior**: The database-backed sliding-window rate limiter fails open if PostgreSQL is temporarily unreachable to ensure demo judges are never locked out by transient database connection latency.
+5. **Rate-Limiting Fail-Open Behavior**: The database-backed sliding-window rate limiter fails open if PostgreSQL is temporarily unreachable to ensure demo users are never locked out by transient database connection latency.
