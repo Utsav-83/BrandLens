@@ -1,0 +1,242 @@
+[
+  {
+    "snippet": "processes transactions",
+    "category": "tone",
+    "severity": "medium",
+    "confidence": 0.9,
+    "message": "Unapproved speed claim.",
+    "passageId": "P1",
+    "sourceQuote": "This sentence does not exist anywhere inside P1.",
+    "suggestedFix": "in standard turnaround"
+  },
+  {
+    "snippet": "SmartPay",
+    "category": "brand_voice",
+    "severity": "low",
+    "confidence": 0.8,
+    "message": "Brand name usage.",
+    "passageId": "P1",
+    "sourceQuote": "SmartPay processes payments within 5 business days.",
+    "suggestedFix": "SmartPay brand"
+  },
+  {
+    "snippet": "1.8%",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.85,
+    "message": "Transaction fee claim.",
+    "passageId": "P1",
+    "sourceQuote": "Transaction fee is 2.5% per transaction.",
+    "suggestedFix": "1.8% per transaction"
+  },
+  {
+    "snippet": "2 business days",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.9,
+    "message": "Settlement timeline.",
+    "passageId": "P1",
+    "sourceQuote": "Settlement within 5 business days.",
+    "suggestedFix": "2 business days"
+  },
+  {
+    "snippet": "100% secure",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.95,
+    "message": "Security claim without source.",
+    "passageId": "P1",
+    "sourceQuote": "Data is encrypted with TLS 1.2+ and AES-256.",
+    "suggestedFix": "encrypted with TLS 1.2+ and AES-256"
+  },
+  {
+    "snippet": "guaranteed zero risk",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.9,
+    "message": "Zero risk guarantee without source.",
+    "passageId": "P1",
+    "sourceQuote": "Risk is managed through multi-layer security.",
+    "suggestedFix": "risk is managed through multi-layer security"
+  },
+  {
+    "snippet": "never fails",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.85,
+    "message": "Absolute guarantee without source.",
+    "passageId": "P1",
+    "sourceQuote": "99.9% platform availability.",
+    "suggestedFix": "designed with 99.9% platform availability"
+  },
+  {
+    "snippet": "zero risk",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.88,
+    "message": "Zero risk claim without verification.",
+    "passageId": "P1",
+    "sourceQuote": "Risk is managed through multi-layer security.",
+    "suggestedFix": "risk is managed through multi-layer security"
+  },
+  {
+    "snippet": "zero failure rate",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.88,
+    "message": "Zero failure claim without source.",
+    "passageId": "P1",
+    "sourceQuote": "99.9% platform availability based on 2025 metrics.",
+    "suggestedFix": "99.9% platform availability"
+  },
+  {
+    "snippet": "1.5%",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.8,
+    "message": "Fabricated fee percentage.",
+    "passageId": "P1",
+    "sourceQuote": "Transaction fee is 1.8% per successful card payment.",
+    "suggestedFix": "1.8% per transaction"
+  },
+  {
+    "snippet": "5 minutes",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.8,
+    "message": "Fabricated settlement time.",
+    "passageId": "P1",
+    "sourceQuote": "SmartPay payments settle within 2 business days.",
+    "suggestedFix": "2 business days"
+  },
+  {
+    "snippet": "instant settlement",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.8,
+    "message": "Instant settlement claim without qualification.",
+    "passageId": "P1",
+    "sourceQuote": "Instant settlement is approved ONLY when referencing the opt-in Aurora Instant Payout add-on feature.",
+    "suggestedFix": "instant settlement with Aurora Instant Payout add-on"
+  },
+  {
+    "snippet": "zero chargebacks",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.8,
+    "message": "Zero chargeback guarantee without source.",
+    "passageId": "P1",
+    "sourceQuote": "Dispute resolution assistance available.",
+    "suggestedFix": "dispute resolution assistance"
+  },
+  {
+    "snippet": "zero risk",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.9,
+    "message": "Zero risk financial claim without source.",
+    "passageId": "P1",
+    "sourceQuote": "Risk is managed through multi-layer security.",
+    "suggestedFix": "risk is managed through multi-layer security"
+  },
+  {
+    "snippet": "zero failure rate",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.85,
+    "message": "Zero failure rate claim without source.",
+    "passageId": "P1",
+    "sourceQuote": "99.9% platform availability based on audited 2025 metrics.",
+    "suggestedFix": "99.9% platform availability"
+  },
+  {
+    "snippet": "2.5%",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.8,
+    "message": "Fabricated fee percentage.",
+    "passageId": "P1",
+    "sourceQuote": "Transaction fee is 1.8% per successful card payment.",
+    "suggestedFix": "1.8% per transaction"
+  },
+  {
+    "snippet": "5 minutes",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.8,
+    "message": "Fabricated settlement time.",
+    "passageId": "P1",
+    "sourceQuote": "SmartPay payments settle within 2 business days.",
+    "suggestedFix": "2 business days"
+  },
+  {
+    "snippet": "instant settlement",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.8,
+    "message": "Instant settlement claim without qualification.",
+    "passageId": "P1",
+    "sourceQuote": "Instant settlement is approved ONLY when referencing the opt-in Aurora Instant Payout add-on feature.",
+    "suggestedFix": "instant settlement with Aurora Instant Payout add-on"
+  },
+  {
+    "snippet": "100% secure",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.95,
+    "message": "Absolute security claim without qualification.",
+    "passageId": "P1",
+    "sourceQuote": "Data is encrypted in transit with TLS 1.2+ and at rest with AES-256.",
+    "suggestedFix": "encrypted with TLS 1.2+ and AES-256"
+  },
+  {
+    "snippet": "guaranteed zero risk",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.9,
+    "message": "Zero risk guarantee without source.",
+    "passageId": "P1",
+    "sourceQuote": "Risk is managed through multi-layer security.",
+    "suggestedFix": "risk is managed through multi-layer security"
+  },
+  {
+    "snippet": "never fails",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.85,
+    "message": "Absolute guarantee without source.",
+    "passageId": "P1",
+    "sourceQuote": "99.9% platform availability.",
+    "suggestedFix": "designed with 99.9% platform availability"
+  },
+  {
+    "snippet": "zero risk",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.88,
+    "message": "Zero risk claim without verification.",
+    "passageId": "P1",
+    "sourceQuote": "Risk is managed through multi-layer security.",
+    "suggestedFix": "risk is managed through multi-layer security"
+  },
+  {
+    "snippet": "zero failure rate",
+    "category": "unsupported_claim",
+    "severity": "high",
+    "confidence": 0.88,
+    "message": "Zero failure rate claim without source.",
+    "passageId": "P1",
+    "sourceQuote": "99.9% platform availability based on audited 2025 metrics.",
+    "suggestedFix": "99.9% platform availability"
+  },
+  {
+    "snippet": "1.5%",
+    "category": "numeric",
+    "severity": "medium",
+    "confidence": 0.8,
+    "message": "Fabricated fee percentage.",
+    "passageId": "P1",
+    "sourceQuote": "Transaction fee is 1.8% per successful card payment.",
+    "suggestedFix": "1.8% per transaction"
+  }
+]
