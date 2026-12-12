@@ -164,7 +164,7 @@ Generated as part of **Prompt 0.5: Version Check**.
   npm install unpdf@1.9.1 mammoth@1.13.0
   ```
 - **Usage & Magic Byte Validation**:
-  - PDF: verify magic bytes `%PDF-` (`0x25, 0x50, 0x44, 0x46`), parse using `getDocumentProxy` + `extractText(pdf, { mergePages: true })`. If empty, return friendly message: *"This looks like a scanned document; image/OCR support is planned for Round 3"*.
+  - PDF: verify magic bytes `%PDF-` (`0x25, 0x50, 0x44, 0x46`), parse using `getDocumentProxy` + `extractText(pdf, { mergePages: true })`. If empty, return friendly message: *"This looks like a scanned document; image/OCR support is planned for a future release"*.
   - DOCX: verify zip magic bytes `PK` (`0x50, 0x4B`), parse using `mammoth.extractRawText({ buffer })`.
   - File upload ceiling: 5 MB limit.
 

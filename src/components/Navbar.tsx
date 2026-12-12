@@ -9,6 +9,7 @@ import {
   BookOpen,
   ListOrdered,
   ShieldCheck,
+  ListChecks,
   LogOut,
   Menu,
   X,
@@ -69,6 +70,7 @@ export function Navbar({ user }: NavbarProps) {
       show: role === "manager" || role === "reviewer" || role === "legal_reviewer" || role === "admin",
     },
     { label: "Approval Matrix", href: "/settings/approval-matrix", icon: ShieldCheck, show: role === "admin" },
+    { label: "Rules", href: "/rules", icon: ListChecks, show: role === "admin" },
   ];
 
   const roleColors: Record<string, string> = {

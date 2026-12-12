@@ -12,6 +12,8 @@ export interface ReviewAnalysisResult {
   ruleFindingCount: number;
   aiFindingCount: number;
   sourceIdsUsed: string[];
+  retrievalMode?: "hybrid" | "keyword";
+  retrievalNotice?: string;
 }
 
 /**
@@ -32,6 +34,10 @@ export async function loadWorkspaceRuleContext(workspaceId: string): Promise<{
       content: true,
       expiresAt: true,
     },
+  });
+  const customRules = await db.customRule.findMany({
+    where: { workspaceId, enabled: true },
+    select: { id: true, name: true, type: true, pattern: true, flags: true, severity: true, category: true, suggestedRewrite: true, sourceReference: true, enabled: true },
   });
 
   const now = new Date();
@@ -72,6 +78,7 @@ export async function loadWorkspaceRuleContext(workspaceId: string): Promise<{
       approvedFacts,
       claimsRegisterLines,
       brandGuidePassages,
+      customRules,
     },
     sourceIds,
   };
@@ -141,5 +148,7 @@ export async function analyzeDraft(
     ruleFindingCount: ruleFindings.length,
     aiFindingCount: aiResult.findings.length,
     sourceIdsUsed,
+    retrievalMode: aiResult.retrievalMode,
+    retrievalNotice: aiResult.retrievalNotice,
   };
 }

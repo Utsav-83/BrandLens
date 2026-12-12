@@ -1,0 +1,55 @@
+name: Playwright E2E
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: brandlens
+          POSTGRES_PASSWORD: e2e-local-fixture
+          POSTGRES_DB: brandlens_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U brandlens -d brandlens_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://brandlens:e2e-local-fixture@127.0.0.1:5432/brandlens_e2e
+      DIRECT_URL: postgresql://brandlens:e2e-local-fixture@127.0.0.1:5432/brandlens_e2e
+      TEST_DATABASE_URL: postgresql://brandlens:e2e-local-fixture@127.0.0.1:5432/brandlens_e2e
+      JWT_SECRET: brandlens-e2e-fixture-only-0645b4b132045bf174b52dee1f3e8249
+      DEMO_MODE: "true"
+      LLM_PROVIDER: none
+      EMBEDDING_PROVIDER: none
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Apply migrations
+        run: npm exec -- prisma7 migrate deploy --config=./prisma7.config.cjs
+      - name: Seed disposable database
+        run: npm run db:seed
+      - name: Install Chromium and system dependencies
+        run: npm run e2e:install -- --with-deps
+      - name: Run Playwright tests
+        run: npm run test:e2e

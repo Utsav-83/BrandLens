@@ -1,5 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { hashPassword, verifyPassword, signToken, verifyToken } from "@/lib/auth";
+
+// Set required env vars for tests
+beforeAll(() => {
+  process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/test";
+  process.env.DIRECT_URL = "postgresql://test:test@localhost:5432/test";
+  process.env.JWT_SECRET = "test-jwt-secret-at-least-32-chars-long-for-testing";
+  process.env.NODE_ENV = "test";
+});
 
 describe("Authentication & Cryptography", () => {
   it("hashes password and verifies successfully", async () => {

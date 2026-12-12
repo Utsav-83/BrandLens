@@ -119,6 +119,7 @@ async function login(role) {
     check(`Finding detected - ${label}`, blob.includes(needle), "Not found in analyse response");
   }
   check("Rules-only notice or AI status reported", /rules-only|unavailable|ai(Available|_available)|aiStatus/i.test(r.text), "No AI status field/notice in response; check UI manually");
+  check("Keyword-only notice reported (EMBEDDING_PROVIDER=none)", r.json?.retrievalNotice === "Semantic search unavailable, keyword search only" || r.json?.retrievalMode === "keyword", snip(r));
 
   // 8. Read findings
   r = await sessions.creator.req("GET", `/api/submissions/${subId}`);
@@ -223,6 +224,50 @@ async function login(role) {
     }
     r = await sessions.reviewer.req("GET", `/api/submissions/${matrixSubId}`);
     check("Final approval follows completion of every stage", r.status === 200 && r.json?.submission?.status === "approved", snip(r));
+  }
+
+  // 12c. Admin custom rule builder, sandbox, deterministic analysis, history and disable
+  const customRule = {
+    name: `E2E custom phrase ${new Date().toISOString()}`,
+    type: "banned_phrase",
+    pattern: "RuleBuilderMarker",
+    flags: "i",
+    severity: "medium",
+    category: "workspace_rule",
+    suggestedRewrite: "approved wording",
+    sourceReference: "Workspace policy: do not use RuleBuilderMarker.",
+    enabled: true,
+  };
+  r = await sessions.admin.req("POST", "/api/rules", customRule);
+  const customRuleId = idOf(r.json?.rule ?? r.json);
+  check("Admin creates a custom rule (201)", r.status === 201 && !!customRuleId, snip(r));
+  const sandboxText = "A RuleBuilderMarker appears here.";
+  r = await sessions.admin.req("POST", "/api/rules/test", { rule: customRule, sampleText: sandboxText });
+  check("Rule sandbox returns exact matching character span", r.status === 200 && JSON.stringify(r.json?.matches) === JSON.stringify([{ start: sandboxText.indexOf("RuleBuilderMarker"), end: sandboxText.indexOf("RuleBuilderMarker") + "RuleBuilderMarker".length }]), snip(r));
+  r = await sessions.creator.req("GET", "/api/rules");
+  check("Creator cannot list custom rules (403)", r.status === 403, snip(r));
+  r = await sessions.creator.req("POST", "/api/rules/test", { rule: customRule, sampleText: sandboxText });
+  check("Creator cannot call rule sandbox (403)", r.status === 403, snip(r));
+  r = await sessions.admin.req("PUT", `/api/rules/${customRuleId}`, customRule);
+  check("Updating a custom rule creates a new version", r.status === 200 && r.json?.rule?.version === 2, snip(r));
+  r = await sessions.admin.req("GET", "/api/rules");
+  const savedRule = arr(r.json, "rules").find((item) => item.id === customRuleId);
+  check("Rule history lists editor snapshots", r.status === 200 && savedRule?.versions?.length === 2 && savedRule.versions[0].editor?.email === "admin@aurora.test", snip(r));
+  let customSubId = null;
+  const customTitle = `E2E custom rule ${new Date().toISOString()}`;
+  r = await sessions.creator.req("POST", "/api/submissions", { title: customTitle, text: "A RuleBuilderMarker appears here." });
+  customSubId = idOf(r.json);
+  check("Creator creates a custom rule test draft", !!customSubId, snip(r));
+  if (customSubId) {
+    r = await sessions.creator.req("POST", `/api/submissions/${customSubId}/analyse`, {});
+    const analyzedCustom = arr(r.json, "findings");
+    check("Enabled custom rule fires in deterministic analysis", r.status === 200 && analyzedCustom.some((finding) => finding.ruleId === `custom:${customRuleId}` && finding.category === "workspace_rule" && finding.sourceQuote === customRule.sourceReference), snip(r));
+  }
+  r = await sessions.admin.req("PATCH", `/api/rules/${customRuleId}`, { enabled: false });
+  check("Admin disables a custom rule and records a version", r.status === 200 && r.json?.rule?.enabled === false && r.json?.rule?.version === 3, snip(r));
+  if (customSubId) {
+    r = await sessions.creator.req("POST", `/api/submissions/${customSubId}/analyse`, {});
+    check("Disabled custom rule no longer fires", r.status === 200 && !arr(r.json, "findings").some((finding) => finding.ruleId === `custom:${customRuleId}`), snip(r));
   }
 
   // 13. Audit trail

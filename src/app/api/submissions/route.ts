@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireRole, assertSameOrigin, REVIEWABLE_STATUSES } from "@/lib/guards";
 import { appendAudit } from "@/lib/audit";
 import { Channel, SubmissionStatus } from "@/generated/prisma";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
     const parsed = createSubmissionSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.format() },
+        { error: "Validation failed", details: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

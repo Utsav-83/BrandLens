@@ -3,8 +3,10 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole, assertSameOrigin } from "@/lib/guards";
 import { chunkSourceContent } from "@/lib/retrieval/chunk";
+import { embedAndStoreChunks } from "@/lib/retrieval";
 import { appendAudit } from "@/lib/audit";
 import { SourceType, SourceStatus } from "@/generated/prisma";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 
@@ -62,7 +64,7 @@ export async function POST(request: Request) {
     const parsed = createSourceSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.format() },
+        { error: "Validation failed", details: formatZodError(parsed.error) },
         { status: 400 }
       );
     }
@@ -126,6 +128,13 @@ export async function POST(request: Request) {
 
       return newSource;
     });
+
+    // Embed chunks outside the database transaction if embedding provider is available
+    const createdChunks = await db.chunk.findMany({
+      where: { sourceId: source.id },
+      select: { id: true, text: true },
+    });
+    await embedAndStoreChunks(createdChunks);
 
     return NextResponse.json({ source }, { status: 201 });
   } catch (error) {

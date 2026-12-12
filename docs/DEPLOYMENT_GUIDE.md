@@ -52,7 +52,7 @@ npx tsx prisma/seed.ts
 ```
 This populates:
 - Workspace: **Aurora Pay**
-- Demo Accounts: `creator@aurora.test`, `manager@aurora.test`, `reviewer@aurora.test`, `admin@aurora.test` (Password: `AuroraDemo2026!`)
+- Demo Accounts: `creator@aurora.test`, `reviewer@aurora.test`, `legal_reviewer@aurora.test`, `manager@aurora.test`, `admin@aurora.test` (Password: `AuroraDemo2026!`)
 - Knowledge Base Sources: Brand Voice Guide, 10+ Glossary lines, Approved Facts (with one deliberate expired fact), Claims Register.
 - Chunks for BM25 retrieval.
 
@@ -68,7 +68,7 @@ This populates:
    - Output Directory: `.next`
    - Install Command: `npm install`
 4. In **Project Settings $\rightarrow$ General**:
-   - Node.js Version: Select **20.x or 22.x** (BrandLens requires Node 20.9+).
+   - Node.js Version: Select **22.x only** (BrandLens requires Node 22+; unpdf requires Node >= 22).
 
 ---
 
@@ -82,7 +82,7 @@ Under **Project Settings $\rightarrow$ Environment Variables**, configure the fo
 | `DIRECT_URL` | Neon **Direct** connection string | `postgresql://user:pwd@ep-xxx.aws.neon.tech/neondb?sslmode=require` |
 | `JWT_SECRET` | 32+ character random secret | `generate-with: openssl rand -base64 32` |
 | `DEMO_MODE` | `"true"` | Enables 1-click login buttons on `/login` |
-| `LLM_PROVIDER` | `"gemini"` (or `"openai"`, `"anthropic"`, `"none"`) | `"gemini"` recommended for hackathon judging |
+| `LLM_PROVIDER` | `"gemini"` (or `"openai"`, `"anthropic"`, `"none"`) | `"gemini"` recommended for production use |
 | `LLM_MODEL` | `"gemini-2.5-flash"` | Or `"gpt-4o-mini"`, `"claude-3-5-haiku-20241022"` |
 | `LLM_API_KEY` | Your private LLM API key | Kept strictly in Vercel, never committed to git |
 

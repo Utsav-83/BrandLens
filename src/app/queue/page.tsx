@@ -13,6 +13,7 @@ import {
   Clock,
 } from "lucide-react";
 import { formatTimeAgo } from "@/lib/utils";
+import { EmptyState } from "@/components/EmptyState";
 
 export const runtime = "nodejs";
 
@@ -52,7 +53,7 @@ export default async function ReviewQueuePage() {
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
               Reviewer Queue
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800" aria-label={`${submissions.length} submissions pending review`}>
               {submissions.length} pending
             </span>
           </div>
@@ -61,26 +62,23 @@ export default async function ReviewQueuePage() {
           </p>
         </div>
 
-        <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg">
+        <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg" aria-label="Current user">
           Logged in as <strong>{user.name}</strong> ({user.role})
         </div>
       </div>
 
       {submissions.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-3">
-          <div className="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-600">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <h3 className="text-base font-bold text-slate-900">Review Queue Clear</h3>
-          <p className="text-xs text-slate-600 max-w-sm mx-auto">
-            All submitted drafts have been reviewed. When creators submit drafts for review,
-            they will appear here for manager or reviewer sign-off.
-          </p>
-        </div>
+        <EmptyState
+          icon={
+            <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+          }
+          title="Review Queue Clear"
+          description="All submitted drafts have been reviewed. When creators submit drafts for review, they will appear here for manager or reviewer sign-off."
+        />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden" role="region" aria-label="Review queue table">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-sm" role="table">
               <thead className="bg-slate-50">
                 <tr>
                   <th scope="col" className="px-6 py-3.5 font-semibold text-slate-700">
@@ -116,6 +114,7 @@ export default async function ReviewQueuePage() {
                         <Link
                           href={`/submissions/${sub.id}`}
                           className="font-bold text-slate-900 hover:text-teal-600 block"
+                          aria-label={`Open review for ${sub.title}`}
                         >
                           {sub.title}
                         </Link>
@@ -132,34 +131,33 @@ export default async function ReviewQueuePage() {
 
                       <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-700">
                         <div className="flex items-center gap-1.5">
-                          <User className="w-3.5 h-3.5 text-slate-500" />
+                          <User className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                           <span>{sub.creator.name}</span>
                         </div>
                       </td>
 
-
-
                       <td className="px-6 py-4 whitespace-nowrap">
                         {sub.findings.length === 0 ? (
-                          <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> All clean
+                          <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1" aria-label="No open findings">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            All clean
                           </span>
                         ) : (
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5" aria-label={`${sub.findings.length} open findings`}>
                             {highCount > 0 && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800" aria-label={`${highCount} high severity findings`}>
                                 <AlertTriangle className="w-3 h-3 shrink-0 text-red-700" aria-hidden="true" />
                                 {highCount} High
                               </span>
                             )}
                             {medCount > 0 && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-900">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-900" aria-label={`${medCount} medium severity findings`}>
                                 <AlertCircle className="w-3 h-3 shrink-0 text-amber-700" aria-hidden="true" />
                                 {medCount} Med
                               </span>
                             )}
                             {lowCount > 0 && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-900">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-900" aria-label={`${lowCount} low severity findings`}>
                                 <Info className="w-3 h-3 shrink-0 text-blue-700" aria-hidden="true" />
                                 {lowCount} Low
                               </span>
@@ -168,7 +166,7 @@ export default async function ReviewQueuePage() {
                         )}
                       </td>
 
-<td className="px-6 py-4">
+                      <td className="px-6 py-4">
                         <ol className="flex flex-wrap gap-1.5" aria-label={`Approval stages for ${sub.title}`}>
                           {sub.stages.map((item) => (
                             <li key={item.id} className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-[11px] text-slate-800">
@@ -187,9 +185,10 @@ export default async function ReviewQueuePage() {
                         <Link
                           href={`/submissions/${sub.id}`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded text-xs font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 transition"
+                          aria-label={`Review ${sub.title}`}
                         >
                           Review Draft
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </Link>
                       </td>
                     </tr>

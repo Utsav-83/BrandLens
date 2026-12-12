@@ -21,6 +21,7 @@ export function NewSubmissionForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   function handleLoadSample() {
     setTitle(SAMPLE_FLAWED_TITLE);
@@ -36,6 +37,7 @@ export function NewSubmissionForm() {
 
     setUploading(true);
     setError(null);
+    setUploadError(null);
     setUploadSuccess(null);
 
     try {
@@ -59,7 +61,7 @@ export function NewSubmissionForm() {
       setUploadSuccess(`Extracted ${data.wordCount} words from ${data.filename}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Upload failed";
-      setError(msg);
+      setUploadError(msg);
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -143,9 +145,10 @@ export function NewSubmissionForm() {
       {error && (
         <div
           role="alert"
+          aria-live="assertive"
           className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 text-red-900 text-sm"
         >
-          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <div className="font-semibold">Submission Error</div>
             <div className="text-xs text-red-800 mt-0.5">{error}</div>
@@ -153,9 +156,23 @@ export function NewSubmissionForm() {
         </div>
       )}
 
+      {uploadError && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3 text-amber-900 text-sm"
+        >
+          <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+          <div>
+            <div className="font-semibold">Upload Error</div>
+            <div className="text-xs text-amber-800 mt-0.5">{uploadError}</div>
+          </div>
+        </div>
+      )}
+
       {uploadSuccess && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-2 text-emerald-800 text-xs font-medium">
-          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div role="status" aria-live="polite" className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-2 text-emerald-800 text-xs font-medium">
+          <Check className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
           {uploadSuccess}
         </div>
       )}
@@ -214,9 +231,9 @@ export function NewSubmissionForm() {
             />
             <div className="flex flex-col items-center justify-center pointer-events-none">
               {uploading ? (
-                <div className="flex items-center gap-2 text-teal-700 text-sm font-medium">
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Extracting document text...
+                <div role="status" aria-live="polite" className="flex items-center gap-2 text-teal-700 text-sm font-medium">
+                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  <span>Extracting document text...</span>
                 </div>
               ) : (
                 <>
@@ -260,7 +277,8 @@ export function NewSubmissionForm() {
             type="button"
             onClick={() => handleSubmit(false)}
             disabled={submitting || uploading}
-            className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 shadow-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 disabled:opacity-50 transition"
+            aria-busy={submitting}
+            className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 shadow-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             {submitting ? "Saving..." : "Save as Draft"}
           </button>
@@ -268,21 +286,30 @@ export function NewSubmissionForm() {
             type="button"
             onClick={() => handleSubmit(true)}
             disabled={submitting || uploading}
-            className="inline-flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 disabled:opacity-50 transition"
+            aria-busy={submitting}
+            className="inline-flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-semibold shadow-xs focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             {submitting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 Analysing...
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
                 Save & Run Analysis
               </>
             )}
           </button>
         </div>
+
+        {/* Live region for analysis progress */}
+        {submitting && (
+          <div role="status" aria-live="polite" aria-atomic="true" className="mt-4 p-3 bg-teal-50 border border-teal-200 rounded-lg flex items-center gap-2 text-teal-900 text-xs font-medium">
+            <Loader2 className="w-4 h-4 text-teal-600 animate-spin shrink-0" aria-hidden="true" />
+            <span>Running brand analysis against guidelines and facts...</span>
+          </div>
+        )}
       </div>
     </div>
   );

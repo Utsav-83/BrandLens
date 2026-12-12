@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/brandlens_ci
+  DIRECT_URL: postgresql://unused:unused@127.0.0.1:1/brandlens_ci
+  # The default workflow has no database service.
+  TEST_DATABASE_URL: ""
+  JWT_SECRET: brandlens-ci-fixture-only-9b7d571bfc134d3fabc478d05b01d754
+  DEMO_MODE: "true"
+  LLM_PROVIDER: "none"
+  LLM_MODEL: ""
+  LLM_API_KEY: ""
+  EMBEDDING_PROVIDER: "none"
+  EMBEDDING_MODEL: ""
+  EMBEDDING_API_KEY: ""
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: npm test
+      - name: Run integration tests
+        if: env.TEST_DATABASE_URL != ''
+        run: npm run test:integration
+      - name: Build
+        env:
+          NODE_ENV: production
+        run: npm run build

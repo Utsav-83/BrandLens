@@ -12,6 +12,7 @@ export default [
       "**/src/generated/**",
       "node_modules/**",
       "**/node_modules/**",
+      "prisma7.config.cjs",
     ],
   },
   js.configs.recommended,

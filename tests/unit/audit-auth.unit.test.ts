@@ -1,7 +1,16 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it, beforeAll } from "vitest";
 import { computeAuditHash, verifyChainEntries } from "@/lib/audit";
 import { SignJWT } from "jose";
 import { hashPassword, signToken, verifyPassword, verifyToken } from "@/lib/auth";
+import { clearEnvCache } from "@/lib/env";
+
+// Set required env vars for tests
+beforeAll(() => {
+  process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/test";
+  process.env.DIRECT_URL = "postgresql://test:test@localhost:5432/test";
+  process.env.JWT_SECRET = "test-jwt-secret-at-least-32-chars-long-for-testing";
+  process.env.NODE_ENV = "test";
+});
 
 const makeChain = () => {
   let prevHash: string | null = null;
@@ -27,26 +36,25 @@ describe("audit chain integrity in memory", () => {
 });
 
 describe("authentication primitives", () => {
-  afterEach(() => { delete process.env.JWT_SECRET; });
   it("hashes and verifies passwords", async () => {
     const hash = await hashPassword("correct horse battery staple");
     expect(await verifyPassword("correct horse battery staple", hash)).toBe(true);
   });
   it("rejects a password that does not match the hash", async () => expect(verifyPassword("wrong", await hashPassword("right"))).resolves.toBe(false));
   it("verifies a JWT signed by the configured secret", async () => {
-    process.env.JWT_SECRET = "test-signing-secret-that-is-long-enough";
     const token = await signToken({ userId: "u", email: "u@test", name: "User", role: "creator", workspaceId: "w" });
     expect((await verifyToken(token))?.userId).toBe("u");
   });
   it("rejects a JWT signed by a different secret", async () => {
     process.env.JWT_SECRET = "first-test-signing-secret-that-is-long-enough";
+    clearEnvCache();
     const token = await signToken({ userId: "u", email: "u@test", name: "User", role: "creator", workspaceId: "w" });
     process.env.JWT_SECRET = "second-test-signing-secret-that-is-long-enough";
+    clearEnvCache();
     expect(await verifyToken(token)).toBeNull();
   });
   it("rejects an expired JWT", async () => {
-    process.env.JWT_SECRET = "test-signing-secret-that-is-long-enough";
-    const token = await new SignJWT({ userId: "u" }).setProtectedHeader({ alg: "HS256" }).setExpirationTime("0s").sign(new TextEncoder().encode(process.env.JWT_SECRET));
+    const token = await new SignJWT({ userId: "u" }).setProtectedHeader({ alg: "HS256" }).setExpirationTime("0s").sign(new TextEncoder().encode(process.env.JWT_SECRET || "fallback"));
     expect(await verifyToken(token)).toBeNull();
   });
 });

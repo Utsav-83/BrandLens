@@ -4,11 +4,12 @@ import { db } from "@/lib/db";
 import { verifyPassword, signToken, getAuthCookieOptions } from "@/lib/auth";
 import { assertSameOrigin } from "@/lib/guards";
 import { checkRateLimit } from "@/lib/ratelimit";
+import { formatZodError } from "@/lib/zod-utils";
 
 export const runtime = "nodejs";
 
 const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
+  email: z.email("Invalid email address"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request payload", details: parsed.error.format() },
+        { error: "Invalid request payload", details: formatZodError(parsed.error) },
         { status: 400 }
       );
     }

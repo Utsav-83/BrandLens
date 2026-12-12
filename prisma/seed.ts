@@ -1,8 +1,11 @@
 import "dotenv/config";
-import { ensureSeeded } from "../src/lib/seed";
+import { ensureSeeded, seedHistory } from "../src/lib/seed";
 import { db } from "../src/lib/db";
 
 async function main() {
+  const args = process.argv.slice(2);
+  const withHistory = args.includes("--history");
+
   console.log("Starting Aurora Pay database seed...");
   try {
     const result = await ensureSeeded();
@@ -10,6 +13,12 @@ async function main() {
       console.log(`Successfully seeded workspace 'Aurora Pay' (${result.workspaceId})`);
     } else {
       console.log(`Database already seeded. Workspace ID: ${result.workspaceId}`);
+    }
+
+    if (withHistory) {
+      console.log("Seeding 30-day historical data...");
+      await seedHistory();
+      console.log("Historical data seeded successfully");
     }
   } catch (error) {
     console.error("Error during seed execution:", error);

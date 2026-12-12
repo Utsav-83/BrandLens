@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { idParamSchema, demoRoleSchema } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/ratelimit";
-import { validateJwtSecret } from "@/lib/auth";
+import { validateEnvAtStartup, clearEnvCache } from "@/lib/env";
 import { db } from "@/lib/db";
 import { DEMO_LOGIN_RATE_LIMIT } from "@/lib/rate-limit-policy";
 
@@ -78,31 +78,82 @@ describe("Security Hardening Pass", () => {
     });
   });
 
-  describe("Startup Safety (JWT_SECRET in Production)", () => {
-    it("throws error in production when JWT_SECRET is missing", () => {
-      expect(() => validateJwtSecret("production", undefined)).toThrow(
-        "JWT_SECRET environment variable is missing or shorter than 32 characters in production."
-      );
-      expect(() => validateJwtSecret("production", "")).toThrow(
-        "JWT_SECRET environment variable is missing or shorter than 32 characters in production."
-      );
+  describe("Startup Safety (JWT_SECRET in Production) - env validation", () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    const originalJwtSecret = process.env.JWT_SECRET;
+    const originalDatabaseUrl = process.env.DATABASE_URL;
+    const originalDirectUrl = process.env.DIRECT_URL;
+    const originalDemoMode = process.env.DEMO_MODE;
+
+    beforeEach(() => {
+      clearEnvCache();
+      process.env.NODE_ENV = "test";
+      process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/test";
+      process.env.DIRECT_URL = "postgresql://test:test@localhost:5432/test";
+      process.env.JWT_SECRET = "test-secret-32-chars-long-enough";
+      process.env.DEMO_MODE = "false";
+    });
+
+    afterEach(() => {
+      process.env.NODE_ENV = originalNodeEnv;
+      process.env.JWT_SECRET = originalJwtSecret;
+      process.env.DATABASE_URL = originalDatabaseUrl;
+      process.env.DIRECT_URL = originalDirectUrl;
+      process.env.DEMO_MODE = originalDemoMode;
+      clearEnvCache();
+    });
+
+    it("throws error in production when JWT_SECRET is empty (Zod validation)", () => {
+      process.env.NODE_ENV = "production";
+      process.env.JWT_SECRET = "";
+      // Zod min(1) validation catches empty string before production check
+      expect(() => validateEnvAtStartup()).toThrow("Too small: expected string to have >=1 characters");
     });
 
     it("throws error in production when JWT_SECRET is shorter than 32 characters", () => {
-      expect(() => validateJwtSecret("production", "too-short-secret")).toThrow(
-        "JWT_SECRET environment variable is missing or shorter than 32 characters in production."
+      process.env.NODE_ENV = "production";
+      process.env.JWT_SECRET = "too-short";
+      expect(() => validateEnvAtStartup()).toThrow(
+        "JWT_SECRET must be at least 32 characters in production."
       );
     });
 
-    it("succeeds in production when JWT_SECRET is at least 32 characters", () => {
-      expect(() =>
-        validateJwtSecret("production", "a-very-secure-jwt-secret-that-is-at-least-32-chars-long")
-      ).not.toThrow();
+    it("throws error in production when JWT_SECRET equals sample value", () => {
+      process.env.NODE_ENV = "production";
+      process.env.JWT_SECRET = "brandlens-super-secret-hackathon-key-32chars";
+      expect(() => validateEnvAtStartup()).toThrow(
+        "JWT_SECRET is set to the sample value from .env.example"
+      );
     });
 
-    it("does not throw in development even if JWT_SECRET is short or missing", () => {
-      expect(() => validateJwtSecret("development", undefined)).not.toThrow();
-      expect(() => validateJwtSecret("test", "short")).not.toThrow();
+    it("succeeds in production when JWT_SECRET is at least 32 characters and not sample", () => {
+      process.env.NODE_ENV = "production";
+      process.env.JWT_SECRET = "a-very-secure-jwt-secret-that-is-at-least-32-chars-long";
+      expect(() => validateEnvAtStartup()).not.toThrow();
+    });
+
+    it("does not throw in development even if JWT_SECRET is short", () => {
+      process.env.NODE_ENV = "development";
+      process.env.JWT_SECRET = "short";
+      expect(() => validateEnvAtStartup()).not.toThrow();
+    });
+
+    it("does not throw in test even if JWT_SECRET is short", () => {
+      process.env.NODE_ENV = "test";
+      process.env.JWT_SECRET = "short";
+      expect(() => validateEnvAtStartup()).not.toThrow();
+    });
+
+    it("warns in production when DEMO_MODE is true", () => {
+      process.env.NODE_ENV = "production";
+      process.env.JWT_SECRET = "a-very-secure-jwt-secret-that-is-at-least-32-chars-long";
+      process.env.DEMO_MODE = "true";
+      const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(() => validateEnvAtStartup()).not.toThrow();
+      expect(consoleWarn).toHaveBeenCalledWith(
+        expect.stringContaining("DEMO_MODE is enabled in production")
+      );
+      consoleWarn.mockRestore();
     });
   });
 
