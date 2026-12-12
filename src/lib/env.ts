@@ -7,9 +7,9 @@ import { z } from "zod";
  */
 const EnvSchema = z.object({
   // Database
-  DATABASE_URL: z.string().url(),
-  DIRECT_URL: z.string().url(),
-  TEST_DATABASE_URL: z.string().url().optional().or(z.literal("")),
+  DATABASE_URL: z.url(),
+  DIRECT_URL: z.url(),
+  TEST_DATABASE_URL: z.url().optional().or(z.literal("")),
 
   // Auth
   JWT_SECRET: z.string().min(1), // min(1) here; production enforces min(32) and no-sample-value

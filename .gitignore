@@ -8,10 +8,10 @@ out/
 build/
 dist/
 
-# Environment files
-.env
-.env*.local
+# Local environment and Vercel configuration
+.env*
 !.env.example
+.vercel/
 
 # Prisma generated client
 src/generated/
@@ -32,5 +32,12 @@ Thumbs.db
 coverage/
 *.tsbuildinfo
 
-.vercel
-.env*
+# Local reports and browser artifacts
+audit*.json
+playwright-report/
+test-results/
+playwright/.auth/
+
+# Generated files
+*.generated.ts
+*.generated.js
