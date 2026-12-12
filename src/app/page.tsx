@@ -26,7 +26,7 @@ export default async function DashboardPage() {
   if (!user) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-teal-50 border border-teal-200 text-teal-800 rounded-full text-xs font-semibold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-teal-50 border border-teal-200 text-teal-800 rounded-full text-xs font-semibold uppercase tracking-wider" aria-label="Release information">
           <Sparkles className="w-3.5 h-3.5 text-teal-600" aria-hidden="true" />
           Round 2 Hackathon Release
         </div>
@@ -167,7 +167,7 @@ export default async function DashboardPage() {
           action={{ label: "Create & Analyse Sample Draft", href: "/new", variant: "primary" }}
         />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden" role="region" aria-label="Submissions table">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm" role="table">
               <thead className="bg-slate-50">
