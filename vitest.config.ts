@@ -6,7 +6,7 @@ export default defineConfig({
     globals: true,
     environment: "node",
     testTimeout: 20000,
-    exclude: [...configDefaults.exclude, "tests/integration/**"],
+    exclude: [...configDefaults.exclude, "tests/integration/**", "tests/a11y/**", "tests/e2e/**"],
     coverage: {
       include: [
         "src/lib/audit.ts",
