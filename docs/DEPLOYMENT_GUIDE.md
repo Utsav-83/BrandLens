@@ -82,7 +82,7 @@ Under **Project Settings $\rightarrow$ Environment Variables**, configure the fo
 | `DIRECT_URL` | Neon **Direct** connection string | `postgresql://user:pwd@ep-xxx.aws.neon.tech/neondb?sslmode=require` |
 | `JWT_SECRET` | 32+ character random secret | `generate-with: openssl rand -base64 32` |
 | `DEMO_MODE` | `"true"` | Enables 1-click login buttons on `/login` |
-| `LLM_PROVIDER` | `"gemini"` (or `"openai"`, `"anthropic"`, `"none"`) | `"gemini"` recommended for hackathon judging |
+| `LLM_PROVIDER` | `"gemini"` (or `"openai"`, `"anthropic"`, `"none"`) | `"gemini"` recommended for production use |
 | `LLM_MODEL` | `"gemini-2.5-flash"` | Or `"gpt-4o-mini"`, `"claude-3-5-haiku-20241022"` |
 | `LLM_API_KEY` | Your private LLM API key | Kept strictly in Vercel, never committed to git |
 
